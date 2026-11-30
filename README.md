@@ -266,6 +266,17 @@ docker compose --env-file backend/.env \
   -f backend/docker-compose.monitoring.yml up --build -d
 ```
 
+For a Supabase database, set the three `SPRING_DATASOURCE_*` values in `backend/.env` from the Session pooler connection. Set `SUPABASE_POOLER_HOST`, `SUPABASE_PROJECT_REF`, a random URL-safe `POSTGRES_MONITOR_PASSWORD`, and `GRAFANA_ADMIN_PASSWORD`. The exporter connects with the dedicated `eduflex_monitor` role. The API and monitoring services share the same database.
+
+```bash
+docker compose --env-file backend/.env \
+  -f backend/docker-compose.yml \
+  -f backend/docker-compose.monitoring.yml \
+  -f backend/docker-compose.supabase.yml up --build -d
+```
+
+After Flyway finishes, load the optional Vietnamese demo catalogue with `psql -v ON_ERROR_STOP=1 -f backend/scripts/seed-catalog.sql` using the target database's PostgreSQL connection settings. The seed adds twelve courses with lessons and quizzes and can be run again without duplicating them.
+
 | Service | Local URL | Purpose |
 | --- | --- | --- |
 | Grafana | <http://127.0.0.1:3000> | Service Overview, Dependencies, and Learning Operations dashboards |

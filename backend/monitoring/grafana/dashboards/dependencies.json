@@ -1,11 +1,107 @@
 {
-  "annotations": {"list": []}, "editable": false, "graphTooltip": 1,
+  "annotations": {"list": []},
+  "editable": false,
+  "graphTooltip": 1,
+  "links": [{"title": "Service Overview", "type": "link", "url": "/d/eduflex-overview/eduflex-service-overview", "includeVars": false, "keepTime": true}, {"title": "Learning Operations", "type": "link", "url": "/d/eduflex-learning/eduflex-learning-operations", "includeVars": false, "keepTime": true}],
   "panels": [
-    {"datasource":{"type":"prometheus","uid":"eduflex-prometheus"},"fieldConfig":{"defaults":{},"overrides":[]},"gridPos":{"h":8,"w":8,"x":0,"y":0},"id":1,"options":{"legend":{"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi"}},"targets":[{"expr":"pg_stat_database_numbackends{datname!~\"template.*\"}","legendFormat":"{{datname}} connections","refId":"A"},{"expr":"increase(pg_stat_database_deadlocks{datname!~\"template.*\"}[5m])","legendFormat":"{{datname}} deadlocks","refId":"B"}],"title":"PostgreSQL connections and deadlocks","type":"timeseries"},
-    {"datasource":{"type":"prometheus","uid":"eduflex-prometheus"},"fieldConfig":{"defaults":{},"overrides":[]},"gridPos":{"h":8,"w":8,"x":8,"y":0},"id":2,"options":{"legend":{"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi"}},"targets":[{"expr":"rate(redis_keyspace_hits_total[5m])","legendFormat":"hits/s","refId":"A"},{"expr":"rate(redis_keyspace_misses_total[5m])","legendFormat":"misses/s","refId":"B"},{"expr":"increase(redis_evicted_keys_total[5m])","legendFormat":"evictions","refId":"C"}],"title":"Redis cache activity","type":"timeseries"},
-    {"datasource":{"type":"prometheus","uid":"eduflex-prometheus"},"fieldConfig":{"defaults":{"unit":"bytes"},"overrides":[]},"gridPos":{"h":8,"w":8,"x":16,"y":0},"id":3,"options":{"legend":{"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi"}},"targets":[{"expr":"redis_memory_used_bytes","legendFormat":"used","refId":"A"},{"expr":"redis_memory_max_bytes","legendFormat":"configured max","refId":"B"}],"title":"Redis memory (max may be unset)","type":"timeseries"},
-    {"datasource":{"type":"prometheus","uid":"eduflex-prometheus"},"fieldConfig":{"defaults":{},"overrides":[]},"gridPos":{"h":8,"w":12,"x":0,"y":8},"id":4,"options":{"legend":{"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi"}},"targets":[{"expr":"rabbitmq_queue_messages_ready{queue=\"content_embeddings_queue\"}","legendFormat":"ready","refId":"A"},{"expr":"rabbitmq_queue_messages_unacked{queue=\"content_embeddings_queue\"}","legendFormat":"unacked","refId":"B"},{"expr":"rabbitmq_queue_consumers{queue=\"content_embeddings_queue\"}","legendFormat":"consumers","refId":"C"}],"title":"Embedding queue","type":"timeseries"},
-    {"datasource":{"type":"prometheus","uid":"eduflex-prometheus"},"fieldConfig":{"defaults":{},"overrides":[]},"gridPos":{"h":8,"w":12,"x":12,"y":8},"id":5,"options":{"legend":{"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi"}},"targets":[{"expr":"up{job=~\"postgres|redis|rabbitmq\"}","legendFormat":"{{job}}","refId":"A"}],"title":"Dependency scrape health","type":"timeseries"}
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "thresholds"}, "mappings": [{"type": "value", "options": {"0": {"text": "Down", "color": "red"}, "1": {"text": "Up", "color": "green"}}}], "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}}, "overrides": []},
+      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
+      "id": 6,
+      "options": {"colorMode": "value", "graphMode": "none", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "pg_up{job=\"postgres\"}", "legendFormat": "Supabase PostgreSQL", "refId": "A", "instant": true, "range": false}],
+      "title": "Supabase PostgreSQL",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "thresholds"}, "mappings": [{"type": "value", "options": {"0": {"text": "Down", "color": "red"}, "1": {"text": "Up", "color": "green"}}}], "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}}, "overrides": []},
+      "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4},
+      "id": 7,
+      "options": {"colorMode": "value", "graphMode": "none", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "redis_up{job=\"redis\"}", "legendFormat": "Redis", "refId": "A", "instant": true, "range": false}],
+      "title": "Redis",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "thresholds"}, "mappings": [{"type": "value", "options": {"0": {"text": "Down", "color": "red"}, "1": {"text": "Up", "color": "green"}}}], "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}}, "overrides": []},
+      "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
+      "id": 8,
+      "options": {"colorMode": "value", "graphMode": "none", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "up{job=\"rabbitmq\"}", "legendFormat": "RabbitMQ", "refId": "A", "instant": true, "range": false}],
+      "title": "RabbitMQ",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "purple"}}, "overrides": []},
+      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+      "id": 9,
+      "options": {"colorMode": "value", "graphMode": "none", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "sum(rabbitmq_queue_consumers{queue=\"content_embeddings_queue\"})", "legendFormat": "Embedding consumers", "refId": "A", "instant": true, "range": false}],
+      "title": "Embedding consumers",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {}, "overrides": []},
+      "gridPos": {"x": 0, "y": 4, "w": 8, "h": 8},
+      "id": 1,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [{"expr": "pg_stat_database_numbackends{datname=\"postgres\"}", "legendFormat": "active connections", "refId": "A"}],
+      "title": "PostgreSQL connections",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "ops"}, "overrides": []},
+      "gridPos": {"x": 8, "y": 4, "w": 8, "h": 8},
+      "id": 2,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [{"expr": "rate(redis_keyspace_hits_total[5m])", "legendFormat": "hits/s", "refId": "A"}, {"expr": "rate(redis_keyspace_misses_total[5m])", "legendFormat": "misses/s", "refId": "B"}],
+      "title": "Redis cache activity",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "bytes"}, "overrides": []},
+      "gridPos": {"x": 16, "y": 4, "w": 8, "h": 8},
+      "id": 3,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [{"expr": "redis_memory_used_bytes", "legendFormat": "used", "refId": "A"}],
+      "title": "Redis memory in use",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {}, "overrides": []},
+      "gridPos": {"x": 0, "y": 12, "w": 12, "h": 8},
+      "id": 4,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [{"expr": "rabbitmq_queue_messages_ready{queue=\"content_embeddings_queue\"}", "legendFormat": "ready", "refId": "A"}, {"expr": "rabbitmq_queue_messages_unacked{queue=\"content_embeddings_queue\"}", "legendFormat": "unacked", "refId": "B"}, {"expr": "rabbitmq_queue_consumers{queue=\"content_embeddings_queue\"}", "legendFormat": "consumers", "refId": "C"}],
+      "title": "Embedding queue",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "ops"}, "overrides": []},
+      "gridPos": {"x": 12, "y": 12, "w": 12, "h": 8},
+      "id": 10,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [{"expr": "rate(pg_stat_database_xact_commit{datname=\"postgres\"}[2m])", "legendFormat": "commits", "refId": "A"}, {"expr": "rate(pg_stat_database_xact_rollback{datname=\"postgres\"}[2m])", "legendFormat": "rollbacks", "refId": "B"}],
+      "title": "PostgreSQL transactions",
+      "type": "timeseries"
+    }
   ],
-  "refresh":"15s","schemaVersion":41,"tags":["eduflex"],"templating":{"list":[]},"time":{"from":"now-1h","to":"now"},"timezone":"browser","title":"EduFlex Dependencies","uid":"eduflex-dependencies","version":1
+  "refresh": "15s",
+  "schemaVersion": 41,
+  "tags": ["eduflex"],
+  "templating": {"list": []},
+  "time": {"from": "now-1h", "to": "now"},
+  "timezone": "browser",
+  "title": "EduFlex Dependencies",
+  "uid": "eduflex-dependencies",
+  "version": 2
 }
