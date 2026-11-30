@@ -2,23 +2,54 @@
   "annotations": {"list": []},
   "editable": false,
   "graphTooltip": 1,
+  "links": [{"title": "Dependencies", "type": "link", "url": "/d/eduflex-dependencies/eduflex-dependencies", "includeVars": false, "keepTime": true}, {"title": "Learning Operations", "type": "link", "url": "/d/eduflex-learning/eduflex-learning-operations", "includeVars": false, "keepTime": true}],
   "panels": [
     {
       "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
-      "fieldConfig": {"defaults": {"mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "red"}, {"color": "green", "value": 1}]}}, "overrides": []},
-      "gridPos": {"h": 8, "w": 6, "x": 0, "y": 0},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "thresholds"}, "mappings": [{"type": "value", "options": {"0": {"text": "Down", "color": "red"}, "1": {"text": "Up", "color": "green"}}}], "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}}, "overrides": []},
+      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
       "id": 1,
-      "options": {"colorMode": "background", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "auto"},
-      "targets": [{"expr": "probe_success{job=\"eduflex-api-probe\"}", "legendFormat": "API", "refId": "A"}],
-      "title": "Application listener available",
+      "options": {"colorMode": "value", "graphMode": "none", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "probe_success{job=\"eduflex-api-probe\"}", "legendFormat": "Public API", "refId": "A", "instant": true, "range": false}],
+      "title": "Public API",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "green"}}, "overrides": []},
+      "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4},
+      "id": 6,
+      "options": {"colorMode": "value", "graphMode": "none", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "count(up == 1)", "legendFormat": "Healthy scrape jobs", "refId": "A", "instant": true, "range": false}],
+      "title": "Healthy scrape jobs",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
+      "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
+      "id": 7,
+      "options": {"colorMode": "value", "graphMode": "none", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "round(sum(increase(http_server_requests_seconds_count{job=\"eduflex-api\",uri!~\"/actuator.*|/livez|/readyz\"}[15m])))", "legendFormat": "API requests · 15 min", "refId": "A", "instant": true, "range": false}],
+      "title": "API requests · 15 min",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "orange"}}, "overrides": []},
+      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+      "id": 8,
+      "options": {"colorMode": "value", "graphMode": "none", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "round(sum(increase(http_server_requests_seconds_count{job=\"eduflex-api\",status=~\"5..\"}[15m]))) or (0 * sum(up{job=\"eduflex-api\"}))", "legendFormat": "API server errors · 15 min", "refId": "A", "instant": true, "range": false}],
+      "title": "API server errors · 15 min",
       "type": "stat"
     },
     {
       "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
       "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
-      "gridPos": {"h": 8, "w": 9, "x": 6, "y": 0},
+      "gridPos": {"x": 0, "y": 4, "w": 12, "h": 8},
       "id": 2,
-      "options": {"legend": {"displayMode": "table", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
       "targets": [{"expr": "sum by (status) (rate(http_server_requests_seconds_count{job=\"eduflex-api\",uri!~\"/actuator.*|/livez|/readyz\"}[5m]))", "legendFormat": "{{status}}", "refId": "A"}],
       "title": "API request rate by status",
       "type": "timeseries"
@@ -26,23 +57,19 @@
     {
       "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
       "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
-      "gridPos": {"h": 8, "w": 9, "x": 15, "y": 0},
+      "gridPos": {"x": 12, "y": 4, "w": 12, "h": 8},
       "id": 3,
-      "options": {"legend": {"displayMode": "table", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
-      "targets": [
-        {"expr": "histogram_quantile(0.50, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"eduflex-api\",uri!~\"/actuator.*|/livez|/readyz\"}[5m])))", "legendFormat": "p50", "refId": "A"},
-        {"expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"eduflex-api\",uri!~\"/actuator.*|/livez|/readyz\"}[5m])))", "legendFormat": "p95", "refId": "B"},
-        {"expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"eduflex-api\",uri!~\"/actuator.*|/livez|/readyz\"}[5m])))", "legendFormat": "p99", "refId": "C"}
-      ],
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [{"expr": "histogram_quantile(0.50, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"eduflex-api\",uri!~\"/actuator.*|/livez|/readyz\"}[5m])))", "legendFormat": "p50", "refId": "A"}, {"expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"eduflex-api\",uri!~\"/actuator.*|/livez|/readyz\"}[5m])))", "legendFormat": "p95", "refId": "B"}, {"expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"eduflex-api\",uri!~\"/actuator.*|/livez|/readyz\"}[5m])))", "legendFormat": "p99", "refId": "C"}],
       "title": "API latency",
       "type": "timeseries"
     },
     {
       "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
       "fieldConfig": {"defaults": {"unit": "bytes"}, "overrides": []},
-      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "gridPos": {"x": 0, "y": 12, "w": 8, "h": 8},
       "id": 4,
-      "options": {"legend": {"displayMode": "table", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
       "targets": [{"expr": "sum(jvm_memory_used_bytes{job=\"eduflex-api\",area=\"heap\"})", "legendFormat": "used heap", "refId": "A"}, {"expr": "sum(jvm_memory_max_bytes{job=\"eduflex-api\",area=\"heap\"})", "legendFormat": "max heap", "refId": "B"}],
       "title": "JVM heap",
       "type": "timeseries"
@@ -50,11 +77,21 @@
     {
       "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
       "fieldConfig": {"defaults": {}, "overrides": []},
-      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "gridPos": {"x": 8, "y": 12, "w": 8, "h": 8},
       "id": 5,
-      "options": {"legend": {"displayMode": "table", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
       "targets": [{"expr": "hikaricp_connections_active{job=\"eduflex-api\"}", "legendFormat": "active", "refId": "A"}, {"expr": "hikaricp_connections_pending{job=\"eduflex-api\"}", "legendFormat": "pending", "refId": "B"}, {"expr": "hikaricp_connections_max{job=\"eduflex-api\"}", "legendFormat": "max", "refId": "C"}],
       "title": "Database connection pool",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percentunit"}, "overrides": []},
+      "gridPos": {"x": 16, "y": 12, "w": 8, "h": 8},
+      "id": 9,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [{"expr": "process_cpu_usage{job=\"eduflex-api\"}", "legendFormat": "API process", "refId": "A"}, {"expr": "system_cpu_usage{job=\"eduflex-api\"}", "legendFormat": "host", "refId": "B"}],
+      "title": "API process CPU and host CPU",
       "type": "timeseries"
     }
   ],
@@ -66,5 +103,5 @@
   "timezone": "browser",
   "title": "EduFlex Service Overview",
   "uid": "eduflex-overview",
-  "version": 1
+  "version": 2
 }

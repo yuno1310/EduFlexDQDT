@@ -1,12 +1,121 @@
 {
-  "annotations": {"list": []}, "editable": false, "graphTooltip": 1,
+  "annotations": {"list": []},
+  "editable": false,
+  "graphTooltip": 1,
+  "links": [{"title": "Service Overview", "type": "link", "url": "/d/eduflex-overview/eduflex-service-overview", "includeVars": false, "keepTime": true}, {"title": "Dependencies", "type": "link", "url": "/d/eduflex-dependencies/eduflex-dependencies", "includeVars": false, "keepTime": true}],
   "panels": [
-    {"datasource":{"type":"prometheus","uid":"eduflex-prometheus"},"fieldConfig":{"defaults":{"unit":"ops"},"overrides":[]},"gridPos":{"h":8,"w":8,"x":0,"y":0},"id":1,"options":{"legend":{"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi"}},"targets":[{"expr":"sum by (outcome) (increase(eduflex_progress_completions_total[1h]))","legendFormat":"{{outcome}}","refId":"A"}],"title":"Lesson completion outcomes (1h)","type":"timeseries"},
-    {"datasource":{"type":"prometheus","uid":"eduflex-prometheus"},"fieldConfig":{"defaults":{"unit":"ops"},"overrides":[]},"gridPos":{"h":8,"w":8,"x":8,"y":0},"id":2,"options":{"legend":{"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi"}},"targets":[{"expr":"sum by (source) (increase(eduflex_reward_events_total[1h]))","legendFormat":"{{source}}","refId":"A"}],"title":"Committed reward events (1h)","type":"timeseries"},
-    {"datasource":{"type":"prometheus","uid":"eduflex-prometheus"},"fieldConfig":{"defaults":{"unit":"s"},"overrides":[]},"gridPos":{"h":8,"w":8,"x":16,"y":0},"id":3,"options":{"legend":{"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi"}},"targets":[{"expr":"histogram_quantile(0.95, sum by (le) (rate(eduflex_stats_lock_acquisition_seconds_bucket[5m])))","legendFormat":"p95","refId":"A"}],"title":"Learner lock acquisition","type":"timeseries"},
-    {"datasource":{"type":"prometheus","uid":"eduflex-prometheus"},"fieldConfig":{"defaults":{},"overrides":[]},"gridPos":{"h":8,"w":12,"x":0,"y":8},"id":4,"options":{"legend":{"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi"}},"targets":[{"expr":"sum by (outcome) (increase(eduflex_embedding_publish_total[1h]))","legendFormat":"publish {{outcome}}","refId":"A"}],"title":"Embedding publish outcomes (1h)","type":"timeseries"},
-    {"datasource":{"type":"prometheus","uid":"eduflex-prometheus"},"fieldConfig":{"defaults":{"unit":"s"},"overrides":[]},"gridPos":{"h":8,"w":12,"x":12,"y":8},"id":5,"options":{"legend":{"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi"}},"targets":[{"expr":"rate(eduflex_embedding_processing_seconds_sum[5m]) / clamp_min(rate(eduflex_embedding_processing_seconds_count[5m]), 0.000001)","legendFormat":"{{outcome}} average","refId":"A"}],"title":"Embedding processing duration","type":"timeseries"},
-    {"datasource":{"type":"prometheus","uid":"eduflex-prometheus"},"fieldConfig":{"defaults":{"unit":"ops"},"overrides":[]},"gridPos":{"h":8,"w":24,"x":0,"y":16},"id":6,"options":{"legend":{"displayMode":"table","placement":"bottom"},"tooltip":{"mode":"multi"}},"targets":[{"expr":"sum by (mode, outcome) (increase(eduflex_ai_requests_total[1h]))","legendFormat":"{{mode}} {{outcome}}","refId":"A"}],"title":"AI provider and fallback outcomes (1h)","type":"timeseries"}
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
+      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
+      "id": 7,
+      "options": {"colorMode": "value", "graphMode": "none", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "round(sum(increase(eduflex_progress_completions_total[1h])))", "legendFormat": "Progress events · 1 h", "refId": "A", "instant": true, "range": false}],
+      "description": "Estimated from the 1-hour increase in Prometheus counters.",
+      "title": "Progress events · 1 h",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "green"}}, "overrides": []},
+      "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4},
+      "id": 8,
+      "options": {"colorMode": "value", "graphMode": "none", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "round(sum(increase(eduflex_reward_events_total[1h])))", "legendFormat": "Reward events · 1 h", "refId": "A", "instant": true, "range": false}],
+      "description": "Estimated from the 1-hour increase in Prometheus counters.",
+      "title": "Reward events · 1 h",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "purple"}}, "overrides": []},
+      "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
+      "id": 9,
+      "options": {"colorMode": "value", "graphMode": "none", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "round(sum(increase(eduflex_embedding_processing_seconds_count[1h])))", "legendFormat": "Embedding jobs · 1 h", "refId": "A", "instant": true, "range": false}],
+      "description": "Estimated from the 1-hour increase in listener timer counts.",
+      "title": "Embedding jobs · 1 h",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "orange"}}, "overrides": []},
+      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+      "id": 10,
+      "options": {"colorMode": "value", "graphMode": "none", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}},
+      "targets": [{"expr": "round(sum(increase(eduflex_ai_requests_total[1h])))", "legendFormat": "AI requests · 1 h", "refId": "A", "instant": true, "range": false}],
+      "description": "Estimated from the 1-hour increase in Prometheus counters.",
+      "title": "AI requests · 1 h",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+      "gridPos": {"x": 0, "y": 4, "w": 8, "h": 8},
+      "id": 1,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [{"expr": "sum by (outcome) (increase(eduflex_progress_completions_total[1h]))", "legendFormat": "{{outcome}}", "refId": "A"}],
+      "title": "Lesson completion outcomes (1h)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+      "gridPos": {"x": 8, "y": 4, "w": 8, "h": 8},
+      "id": 2,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [{"expr": "sum by (source) (increase(eduflex_reward_events_total[1h]))", "legendFormat": "{{source}}", "refId": "A"}],
+      "title": "Committed reward events (1h)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+      "gridPos": {"x": 16, "y": 4, "w": 8, "h": 8},
+      "id": 3,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [{"expr": "histogram_quantile(0.95, sum by (le) (rate(eduflex_stats_lock_acquisition_seconds_bucket[5m])))", "legendFormat": "p95", "refId": "A"}],
+      "title": "Learner lock acquisition",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {}, "overrides": []},
+      "gridPos": {"x": 0, "y": 12, "w": 8, "h": 8},
+      "id": 4,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [{"expr": "sum by (outcome) (increase(eduflex_embedding_publish_total[1h]))", "legendFormat": "publish {{outcome}}", "refId": "A"}],
+      "title": "Embedding publish outcomes (1h)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+      "gridPos": {"x": 8, "y": 12, "w": 8, "h": 8},
+      "id": 5,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [{"expr": "rate(eduflex_embedding_processing_seconds_sum[5m]) / clamp_min(rate(eduflex_embedding_processing_seconds_count[5m]), 0.000001)", "legendFormat": "{{outcome}} average", "refId": "A"}],
+      "title": "Embedding processing duration",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "eduflex-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+      "gridPos": {"x": 16, "y": 12, "w": 8, "h": 8},
+      "id": 6,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [{"expr": "sum by (mode, outcome) (increase(eduflex_ai_requests_total[1h]))", "legendFormat": "{{mode}} {{outcome}}", "refId": "A"}],
+      "title": "AI provider and fallback outcomes (1h)",
+      "type": "timeseries"
+    }
   ],
-  "refresh":"15s","schemaVersion":41,"tags":["eduflex"],"templating":{"list":[]},"time":{"from":"now-1h","to":"now"},"timezone":"browser","title":"EduFlex Learning Operations","uid":"eduflex-learning","version":1
+  "refresh": "15s",
+  "schemaVersion": 41,
+  "tags": ["eduflex"],
+  "templating": {"list": []},
+  "time": {"from": "now-1h", "to": "now"},
+  "timezone": "browser",
+  "title": "EduFlex Learning Operations",
+  "uid": "eduflex-learning",
+  "version": 3
 }

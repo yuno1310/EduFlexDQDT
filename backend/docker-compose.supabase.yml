@@ -1,0 +1,30 @@
+# Apply after docker-compose.yml and docker-compose.monitoring.yml for a hosted database.
+services:
+  eduflex-postgres:
+    profiles: [local-db]
+  eduflex-api:
+    restart: unless-stopped
+    depends_on:
+      eduflex-postgres: !reset null
+    environment:
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL:?Set the Supabase JDBC URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:?Set the pooler user}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?Set the database password}
+  eduflex-rabbitmq:
+    restart: unless-stopped
+  eduflex-redis:
+    restart: unless-stopped
+  eduflex-postgres-monitoring-role:
+    depends_on: !reset {}
+    environment:
+      PGHOST: ${SUPABASE_POOLER_HOST:?Set the session pooler host}
+      PGUSER: ${SPRING_DATASOURCE_USERNAME}
+      PGDATABASE: postgres
+      PGPASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      PGSSLMODE: require
+      POSTGRES_MONITOR_PASSWORD: ${POSTGRES_MONITOR_PASSWORD:?Set a URL-safe monitoring password}
+  eduflex-postgres-exporter:
+    environment:
+      # Supabase includes settings without descriptions that this exporter cannot decode.
+      PG_EXPORTER_DISABLE_SETTINGS_METRICS: "true"
+      DATA_SOURCE_NAME: postgresql://eduflex_monitor.${SUPABASE_PROJECT_REF:?Set the Supabase project ref}:${POSTGRES_MONITOR_PASSWORD}@${SUPABASE_POOLER_HOST}:5432/postgres?sslmode=require

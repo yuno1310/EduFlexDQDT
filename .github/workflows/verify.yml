@@ -38,6 +38,15 @@ jobs:
       - uses: actions/checkout@v5
       - name: Prepare isolated monitoring environment
         run: cp backend/.env.example backend/.env
+      - name: Validate hosted PostgreSQL monitoring configuration
+        env:
+          SUPABASE_PROJECT_REF: example
+          SUPABASE_POOLER_HOST: pooler.example.test
+        run: >-
+          docker compose --env-file backend/.env
+          -f backend/docker-compose.yml
+          -f backend/docker-compose.monitoring.yml
+          -f backend/docker-compose.supabase.yml config --quiet
       - name: Validate and smoke test monitoring
         env:
           CLEANUP_MONITORING: 'true'
