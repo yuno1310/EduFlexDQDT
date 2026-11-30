@@ -1675,17 +1675,55 @@ prevent a healthy metrics port from hiding a failed application listener.
 
 \monitoringflowdiagram
 
-\begin{figure}[H]\centering
-\includegraphics[width=\textwidth]{figures/grafana-service-overview.png}
-\caption{Provisioned Grafana Service Overview running against the local stack}
+\subsection{Live monitoring evidence}\label{sec:live-monitoring-evidence}
+The monitoring run on 30 November 2026 used the local Compose stack with PostgreSQL
+hosted on Supabase. A bounded replay of demo learning activity returned HTTP 200 for
+all 103 measured requests across catalogue, lessons, quizzes, reviews, progress,
+and AI fallback. Figures~\ref{fig:grafana-overview}--\ref{fig:alertmanager-drill}
+show the resulting monitoring views. The replay provides operational evidence for
+this environment. The recorded latencies are observations from the demo workload.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth,trim=300bp 0 0 0,clip]{figures/grafana-eduflex-overview.jpg}
+\caption{Grafana Service Overview shows API availability, seven healthy scrape jobs,
+request volume, server errors, latency, JVM heap, HikariCP, and CPU usage.}
 \label{fig:grafana-overview}
 \end{figure}
 
-Figure~\ref{fig:grafana-overview} is a real local capture rather than a mock-up. It
-shows the independent application-listener probe, request status, latency panels, JVM
-heap, and Hikari connection-pool capacity. The near-idle request and latency panels
-reflect the capture workload; they must not be interpreted as a benchmark.
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth,trim=300bp 0 0 0,clip]{figures/grafana-eduflex-dependencies.jpg}
+\caption{Grafana Dependencies shows Supabase PostgreSQL connections and transactions,
+Redis cache and memory activity, and the RabbitMQ embedding queue.}
+\label{fig:grafana-dependencies}
+\end{figure}
 
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth,trim=300bp 0 0 0,clip]{figures/grafana-eduflex-learning.jpg}
+\caption{Grafana Learning Operations shows lesson outcomes, committed rewards, learner
+lock acquisition, embedding processing, and AI fallback. The one-hour counter
+increases are Prometheus estimates.}
+\label{fig:grafana-learning}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/prometheus-targets.jpg}
+\caption{Prometheus reports all seven configured scrape jobs as healthy, including
+separate targets for API metrics and the application listener probe.}
+\label{fig:prometheus-target-health}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/alertmanager-eduflex-drill.jpg}
+\caption{Alertmanager groups the synthetic \texttt{EduFlexMonitoringDrill} notification
+under the local receiver. The API remained available during the drill.}
+\label{fig:alertmanager-drill}
+\end{figure}
+
+The temporary informational rule verified delivery from Prometheus to Alertmanager.
+After capture, the rule was removed, the alert was resolved, and all seven scrape jobs
+remained healthy.
+
+\FloatBarrier
 \section{Operational security}
 \subsection{What custom metrics do and do not establish}
 Progress and reward counters register their increments after transaction commit, so
@@ -1841,7 +1879,10 @@ The earlier live HTTP, emulator, Android release-build, and monitoring results c
 from 24--25 September 2026 and are retained as historical evidence, not described as
 fresh passes for the current code. Their records are
 \path{docs/reliable-progress-verification.md} and \path{docs/monitoring-runbook.md}.
-This distinction matters because the payment and recovery contracts have evolved.
+The 30 November 2026 monitoring run adds current evidence for the hosted PostgreSQL
+configuration and a synthetic alert delivery drill, documented in
+Section~\ref{sec:live-monitoring-evidence}. The historical application runs retain
+their original scope.
 
 No single test layer proves the whole system. Unit tests give fast feedback for token
 and fallback behavior. Testcontainers supplies real transaction, constraint, and lock
@@ -1951,7 +1992,7 @@ recovery instead of leaving a stale incident.
 Q1: journey & Historical HTTP checks cover the main learning lifecycle; emulator evidence covers registration, login, Home, and Learn & A complete current Android course-to-certificate journey remains unverified.\\
 Q2: consistency & Fresh PostgreSQL tests preserve singular protected rewards, timestamps, ownership, and rollback in the defined scenarios & Quiz attempts may still duplicate; the test is not a throughput benchmark.\\
 Q3: derived work & Source inspection and historical delivery checks show embedding inference outside the content transaction and versioned operational signals & Missing outbox, cache race tests, and broker persistence prevent a universal recovery guarantee.\\
-Q4: reproducibility & Fresh backend run applies the versioned schema and executes every current test; report source is self-contained & Current application tree includes uncommitted changes; other build and monitoring evidence is historical.\\
+Q4: reproducibility & Fresh backend run applies the versioned schema and executes every current test; report source is self-contained & The working tree includes uncommitted changes. Section~\ref{sec:live-monitoring-evidence} documents the hosted monitoring rerun.\\
 \bottomrule
 \end{longtable}
 

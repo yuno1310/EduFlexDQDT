@@ -34,7 +34,7 @@ default generation model. These findings are documented, not implemented as code
 
 The file diagrams.tex contains reusable figure commands and must remain beside
 main.tex. All architectural diagrams compile directly in Overleaf. The included
-Grafana image is a real local capture; the report explicitly records the current lack
+Grafana, Prometheus, and Alertmanager images are real monitoring captures; the report explicitly records the current lack
 of submission-quality Android captures instead of presenting mock screenshots.
 
 Typical local compilation is: pdflatex main, bibtex main, pdflatex main, and
@@ -57,7 +57,7 @@ tectonic --keep-logs main.tex
 
 The report uses standard pdfLaTeX-compatible packages and editable TikZ diagrams;
 Overleaf does not require Tectonic. The archive contains source, bibliography,
-diagrams, the Grafana image, and documentation. Credentials and generated scratch
+diagrams, the monitoring figures, and documentation. Credentials and generated scratch
 files are excluded.
 
 The report calls CI release outputs unsigned inspection artifacts. Do not describe

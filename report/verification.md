@@ -64,3 +64,14 @@ the previous application build and E2E records are not fresh verification.
 - Independently extracted and compiled the archive: passed without compiler warnings.
 - Extracted PDF text matches saved main.pdf exactly, including page breaks.
 - Archive membership is explicitly allowlisted; no credentials or scratch files are bundled.
+
+## Monitoring refresh — 30 November 2026
+
+- The hosted Compose stack ran against Supabase PostgreSQL. Prometheus reported
+  seven healthy targets and the three Grafana dashboards loaded 28 panels.
+- A bounded replay of demo learning activity returned HTTP 200 for 103 requests.
+- Prometheus rule validation found 13 rules and its rule tests passed. A temporary
+  informational rule delivered `EduFlexMonitoringDrill` to the local Alertmanager
+  receiver. The rule was removed, the alert was resolved, and the API stayed up.
+- The five current captures are listed in `figures/README.md` and included in
+  the Live monitoring evidence subsection of the report.
